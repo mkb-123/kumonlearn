@@ -1,0 +1,583 @@
+:root {
+  --bg: #FFF8EC;
+  --ink: #1F2937;
+  --ink-soft: #6B7280;
+  --card: #FFFFFF;
+  --shadow: 0 6px 0 rgba(0, 0, 0, 0.08), 0 12px 24px rgba(0, 0, 0, 0.08);
+  --shadow-pressed: 0 2px 0 rgba(0, 0, 0, 0.08), 0 4px 10px rgba(0, 0, 0, 0.06);
+
+  --c-7A: #FFB400;
+  --c-6A: #3FB8FF;
+  --c-5A: #8B5CF6;
+  --c-4A: #22C55E;
+  --c-3A: #EF4444;
+  --c-2A: #06B6D4;
+
+  font-family: 'Fredoka', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 600;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  overscroll-behavior: none;
+}
+
+body {
+  font-size: 18px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button {
+  font-family: inherit;
+  font-weight: 600;
+  color: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.app-shell {
+  min-height: 100%;
+  padding-bottom: 96px; /* room for bottom nav */
+  display: flex;
+  flex-direction: column;
+}
+
+.page {
+  flex: 1;
+  padding: 20px 16px 32px;
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.page-title {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 8px 0 4px;
+  text-align: center;
+}
+
+.page-subtitle {
+  font-size: 16px;
+  color: var(--ink-soft);
+  text-align: center;
+  margin: 0 0 16px;
+}
+
+/* Bottom nav */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: var(--card);
+  border-top: 2px solid #F2E8D0;
+  z-index: 50;
+}
+
+.nav-btn {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+  background: #FFF8EC;
+  border: 3px solid transparent;
+  transition: transform 120ms ease;
+}
+
+.nav-btn.active {
+  background: #FFE9A8;
+  border-color: var(--c-7A);
+}
+
+.nav-btn.dim {
+  opacity: 0.35;
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+}
+
+/* Level grid (home) */
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.level-tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px;
+  color: white;
+  box-shadow: var(--shadow);
+  border: 4px solid rgba(255, 255, 255, 0.4);
+  text-align: left;
+  transition: transform 150ms ease;
+}
+
+.level-tile.locked {
+  background: #D8D4CB !important;
+  color: rgba(255, 255, 255, 0.85);
+  filter: grayscale(0.2);
+}
+
+.level-tile .level-id {
+  font-size: 22px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.level-tile .level-emoji {
+  font-size: 64px;
+  align-self: center;
+  line-height: 1;
+}
+
+.level-tile .level-title {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.level-tile .progress-pill {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.level-tile .lock-badge {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 64px;
+}
+
+/* Worksheet picker */
+.worksheet-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.worksheet-tile {
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 700;
+  position: relative;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  border: 3px solid transparent;
+}
+
+.worksheet-tile.passed {
+  background: #FFF3D6;
+  border-color: var(--accent, var(--c-7A));
+}
+
+.worksheet-tile .star {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  font-size: 22px;
+}
+
+/* Worksheet runner */
+.runner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 8px;
+}
+
+.runner-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 14px;
+  background: #F0E6CC;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-bar > div {
+  height: 100%;
+  background: var(--accent, var(--c-7A));
+  border-radius: 999px;
+  transition: width 220ms ease;
+}
+
+.icon-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--card);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  box-shadow: var(--shadow-pressed);
+}
+
+.score-pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.question-wrap {
+  width: 100%;
+  background: var(--card);
+  border-radius: 32px;
+  padding: 20px 16px;
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 20px;
+  box-shadow: var(--shadow);
+  border: 4px solid var(--accent, var(--c-7A));
+}
+
+.question-prompt {
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+  margin: 4px 0 0;
+}
+
+/* Bubbles (numbers as tappable circles) */
+.bubble {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 44px;
+  font-weight: 700;
+  background: var(--card);
+  color: var(--ink);
+  border: 4px solid var(--accent, var(--c-7A));
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+}
+
+.bubble.large {
+  width: 110px;
+  height: 110px;
+  font-size: 56px;
+}
+
+.bubble.filled {
+  background: var(--accent, var(--c-7A));
+  color: white;
+}
+
+.bubble.dim {
+  opacity: 0.35;
+}
+
+.bubble-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.bubble-scatter {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 380px;
+}
+
+.bubble-scatter .bubble {
+  position: absolute;
+}
+
+.choices {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+/* Find-number grid */
+.find-target {
+  font-size: 120px;
+  font-weight: 700;
+  color: var(--accent, var(--c-7A));
+  line-height: 1;
+  margin: 4px 0 8px;
+}
+
+.find-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 360px;
+}
+
+.find-grid .bubble {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  font-size: 36px;
+}
+
+/* Fill-missing sequence */
+.sequence-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.seq-cell {
+  min-width: 84px;
+  height: 100px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  font-size: 44px;
+  font-weight: 700;
+  padding: 0 12px;
+}
+
+.seq-cell.filled {
+  background: var(--card);
+  border: 4px solid var(--accent, var(--c-7A));
+}
+
+.seq-cell.blank {
+  background: repeating-linear-gradient(45deg, #FFF3D6, #FFF3D6 8px, #FFE6A8 8px, #FFE6A8 16px);
+  border: 4px dashed var(--accent, var(--c-7A));
+  color: var(--accent, var(--c-7A));
+}
+
+/* Trace */
+.trace-svg {
+  width: 280px;
+  height: 320px;
+  touch-action: none;
+}
+
+.trace-svg .digit-outline {
+  fill: #FFF3D6;
+  stroke: var(--accent, var(--c-7A));
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+
+.trace-svg .digit-progress {
+  fill: var(--accent, var(--c-7A));
+  pointer-events: none;
+}
+
+/* Add view */
+.add-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  font-size: 96px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.add-operand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.dots {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  max-width: 160px;
+  margin-bottom: 4px;
+}
+
+.dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent, var(--c-7A));
+  box-shadow: 0 2px 0 rgba(0,0,0,0.15);
+}
+
+.dot.ghost {
+  background: transparent;
+  visibility: hidden;
+}
+
+/* Big button */
+.big-button {
+  min-width: 160px;
+  min-height: 80px;
+  border-radius: 24px;
+  font-size: 22px;
+  font-weight: 700;
+  padding: 0 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--accent, var(--c-7A));
+  color: white;
+  box-shadow: var(--shadow);
+  border: 4px solid rgba(255,255,255,0.4);
+}
+
+.big-button.secondary {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--accent, var(--c-7A));
+}
+
+/* Sticker book */
+.sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.sticker-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 22px;
+  background: var(--card);
+  display: grid;
+  place-items: center;
+  font-size: 44px;
+  box-shadow: var(--shadow);
+  border: 3px solid #F2E8D0;
+}
+
+.sticker-cell.empty {
+  background: #F4ECDA;
+  color: #C9C0AB;
+  border-style: dashed;
+}
+
+.sticker-cell .count {
+  position: absolute;
+}
+
+/* Result + sticker reveal */
+.result-screen {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 8px;
+}
+
+.result-emoji {
+  font-size: 120px;
+}
+
+.result-score {
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.sticker-reveal {
+  font-size: 160px;
+  filter: drop-shadow(0 6px 0 rgba(0,0,0,0.15));
+}
+
+.section-label {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 12px 0 6px;
+}
+
+/* Parent page */
+.parent-card {
+  background: var(--card);
+  border-radius: 24px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+}
+
+.parent-card h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.parent-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 16px;
+  padding: 6px 0;
+  border-bottom: 1px dashed #EEE;
+}
+
+.parent-row:last-child {
+  border-bottom: none;
+}
+
+.danger {
+  background: #EF4444;
+  color: white;
+}
+
+@media (max-width: 360px) {
+  .find-grid .bubble { font-size: 28px; }
+  .bubble { width: 76px; height: 76px; font-size: 38px; }
+  .add-row { font-size: 72px; }
+}
